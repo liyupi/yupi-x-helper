@@ -230,7 +230,7 @@ function buildUserscript() {
 // @match        https://mobile.twitter.com/*
 // @icon         https://raw.githubusercontent.com/liyupi/yupi-x-helper/main/icons/icon128.png
 // @run-at       document-start
-// @grant        none
+// @grant        unsafeWindow
 // ==/UserScript==
 
 `;

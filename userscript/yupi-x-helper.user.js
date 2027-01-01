@@ -15,7 +15,7 @@
 // @match        https://mobile.twitter.com/*
 // @icon         https://raw.githubusercontent.com/liyupi/yupi-x-helper/main/icons/icon128.png
 // @run-at       document-start
-// @grant        none
+// @grant        unsafeWindow
 // ==/UserScript==
 
 (() => {
@@ -114,15 +114,27 @@
     }
   }
 
+  function unwrapPageObject(obj) {
+    return obj && obj.wrappedJSObject ? obj.wrappedJSObject : obj;
+  }
+
+  function getPageWindow() {
+    if (typeof unsafeWindow !== 'undefined' && unsafeWindow) {
+      return unsafeWindow;
+    }
+    return unwrapPageObject(window);
+  }
+
   function installInitialStateHook() {
-    if (window.__INITIAL_STATE__ && typeof window.__INITIAL_STATE__ === 'object') {
-      patchInitialState(window.__INITIAL_STATE__);
+    const pageWindow = getPageWindow();
+    if (pageWindow.__INITIAL_STATE__ && typeof pageWindow.__INITIAL_STATE__ === 'object') {
+      patchInitialState(pageWindow.__INITIAL_STATE__);
       return;
     }
 
     let internalValue;
     try {
-      Object.defineProperty(window, '__INITIAL_STATE__', {
+      Object.defineProperty(pageWindow, '__INITIAL_STATE__', {
         configurable: true,
         enumerable: true,
         get() {
@@ -147,11 +159,12 @@
   // =========================================================================
   function getReactFiber(el) {
     if (!el) return null;
-    const keys = Object.keys(el);
+    const target = unwrapPageObject(el);
+    const keys = Object.keys(target);
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
       if (k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$')) {
-        return el[k];
+        return target[k];
       }
     }
     return null;
